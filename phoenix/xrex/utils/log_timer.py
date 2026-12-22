@@ -11,17 +11,16 @@ def duration(secs: float) -> str:
     neg = "-" if secs < 0 else ""
     secs = abs(secs)
 
-    if secs < 1:
+    if secs < 1 and round(secs * 1e3) < 1000:
         fmt = f"{secs * 1e3:.0f}ms"
-    elif secs < 60:
+    elif round(secs, 2) < 60:
         fmt = f"{secs:.2f}s"
-    elif secs < 60 * 60:
-        mins, secs = divmod(secs, 60)
-        fmt = f"{mins:.0f}min{secs:.0f}s"
     else:
-        hrs, secs = divmod(secs, 60 * 60)
-        mins, secs = divmod(secs, 60)
-        fmt = f"{hrs:.0f}h{mins:.0f}min{secs:.0f}s"
+        # Round before splitting so a carry reaches the next minute or hour.
+        mins, seconds = divmod(round(secs), 60)
+        hours, mins = divmod(mins, 60)
+        prefix = f"{hours}h" if hours else ""
+        fmt = f"{prefix}{mins}min{seconds}s"
 
     return f"{neg}{fmt}"
 
